@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>CLOVE | Family Restaurant</title>
+
+<style>
+:root {
+  --gold: #d5a43c;
+  --black: #111;
+  --panel: #1d1d1d;
+  --white: #fff;
+  --muted: #bdbdbd;
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--white);
+  font-family: Georgia, serif;
+}
+
+header {
+  text-align: center;
+  padding: 35px 15px 25px;
+  background: #090909;
+  border-bottom: 1px solid var(--gold);
+}
+
+.logo {
+  width: 130px;
+  height: 130px;
+  margin: auto;
+  border: 3px double var(--gold);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--gold);
+}
+
+.logo strong {
+  font-family: cursive;
+  font-size: 40px;
+  font-weight: normal;
+}
+
+.logo small {
+  font: bold 10px Arial;
+  letter-spacing: 1px;
+}
+
+header h1 {
+  color: var(--gold);
+  font-size: 29px;
+  margin: 15px 0 5px;
+  letter-spacing: 3px;
+}
+
+header p {
+  color: #ddd;
+  font: 12px Arial;
+  letter-spacing: 2px;
+}
+
+.location {
+  color: var(--gold);
+  font-size: 11px;
+  margin-top: 15px;
+}
+
+.search-area {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #111;
+  padding: 12px;
+  border-bottom: 1px solid #333;
+}
+
+#search {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+#search:focus { border-color: var(--gold); }
+
+nav {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 12px 0 2px;
+}
+
+nav button {
+  flex-shrink: 0;
+  background: #292929;
+  border: 1px solid #444;
+  border-radius: 20px;
+  color: white;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+nav button.active {
+  background: var(--gold);
+  color: #111;
+  border-color: var(--gold);
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 12px;
+}
+
+.category {
+  margin: 25px 0 35px;
+}
+
+.category h2 {
+  text-align: center;
+  color: var(--gold);
+  font-size: 25px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #57451f;
+}
+
+.food {
+  padding: 13px 8px;
+  border-bottom: 1px solid #303030;
+}
+
+.food-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.food-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.price {
+  color: var(--gold);
+  font-weight: bold;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.food-type {
+  font: 11px Arial;
+  margin-top: 5px;
+  color: #8bd39b;
+}
+
+.food-type.nonveg { color: #f18a8a; }
+
+.empty {
+  text-align: center;
+  padding: 45px 10px;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  border-top: 1px solid #59451e;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+footer p {
+  color: #aaa;
+  font-size: 11px;
+}
+
+@media (min-width: 650px) {
+  main { padding: 25px; }
+  .food { padding: 16px 12px; }
+  .food-name { font-size: 17px; }
+  .description { font-size: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <strong>Clove</strong>
+    <small>BY VISHAL DOLICHKAR</small>
+  </div>
+
+  <h1>CLOVE</h1>
+  <p>FAMILY RESTAURANT</p>
+  <div class="location">
+    SATERI NAGAR, NEAR POLICE CHECK POST,<br>
+    GOA DODAMARG, LATAMBARCEM, BICHOLIM-GOA <br> 403503
+  </div>
+</header>
+
+<section class="search-area">
+  <input id="search" type="search"
+    placeholder="Search your favourite dish...">
+
+  <nav id="categories"></nav>
+</section>
+
+<main>
+  <div id="menu"></div>
+</main>
+
+<footer>
+  <strong>CLOVE FAMILY RESTAURANT</strong>
+  <p>Thank you for dining with us.</p>
+  <p>Prices are in Indian Rupees (₹).</p>
+</footer>
+
+<script>
+
+// ------------------------------------------------
+// MENU DATA
+// Change item prices here if you are not using
+// the optional Google Sheets connection below.
+// ------------------------------------------------
+
+const menuData = [
+
+["Small Bites","Baby corn / Veg crispy","Crispy baby corn tossed with onion, capsicum and Chinese sauces.","200","Veg"],
+["Small Bites","Cheesy Onion Rings","Panko-crusted onion rings served with cheesy dip.","170","Veg"],
+["Small Bites","Loaded Nachos","Crispy nacho served with tomato salsa and cheese sauce.","170","Veg"],
+["Small Bites","French Fries","Golden, crispy sticks served with tomato ketchup.","120","Veg"],
+["Small Bites","Honey Chilli Potato","Crispy potatoes in a sweet-spicy honey chilli sauce with sesame and spring onion.","200","Veg"],
+["Small Bites","Peanut Chaat","Crunchy roasted peanuts tossed with vegetables, lime and hint of spice.","140","Veg"],
+["Small Bites","Crispy Corn Cheese Balls","Crunchy Golden bites stuffed with sweet corn and melted cheese.","240","Veg"],
+["Small Bites","Chilli Paneer / Mushroom","Spicy, tangy stir-fried paneer or mushroom tossed with bell pepper and ours gourmet sauce.","260","Veg"],
+["Small Bites","Stuffed Crumbed Fry Mushroom","Crispy golden mushrooms with a flavourful cheese filling.","270","Veg"],
+["Small Bites","Veg / Chicken Momo's","filled dumplings served with dipping sauce.","160 / 190","Both"],
+
+["Salads","Green Salad","A slice of onion, cucumber, carrot and tomato with wedge of lemon.","120","Veg"],
+["Salads","Waldorf Salad / Chicken","Classic mayo based apple, celery and walnut salad.","210 / 250","Both"],
+["Salads","Greek Salad / Chicken","Mediterranean classic salad with iceburg lettuce cucumber, juicy tomatoes, onion, bell peppers, olives and creamy feta cheese dressed with olive oil and herbs.","240 / 280","Both"],
+["Salads","Caesar Salad / Chicken","Crisp Romaine hearts lettuce, lightly coated in a parmesan-anchovy emulsion accented with garlic brioche crisps, aged parmesan shaving","250 / 290","Both"],
+
+  ["Soup", "Manchow Soup Veg/Chicken", "A spicy indo-Chinese soup infused with garlic, ginger and soy , topped with crispy fried noodle", "150/160", "Veg / Chicken"],
+  ["Soup", "Hot and Sour Soup Veg/Chicken", "Bold broth balanced with piquant spice, tangy notes, and fresh vegetable", "150/160", "Veg / Chicken"],
+  ["Soup", "Cream of Mushroom", "Silky, earthy mushroom puree enriched with a touch of earth.", "150", "Veg"],
+  ["Soup", "Tom kha kai", "A fragrant Thai coconut soup with galangal, lemongrass ,and tender chicken.", "160", "Chicken"],
+  ["Soup", "Cream of Tomato", "Silky smooth tomato purees finish with hint of cream, buttered bread", "150", "Veg"],
+
+ ["Soup", "Farm-to Bowl fiesta", "Nourishing farm-picked vegetable blended into a light hearty and soul-warming soup", "150", "Veg"],
+  ["Soup", "Chicken lemon coriander", "A light chicken broth brightened with fresh coriander and a zest of lemon.", "160", "Chicken"],
+  ["Soup", "Sweet corn Veg/ Chicken", "A comforting blend of sweet corn and delicate vegetable broth, finish with tender chicken shreds", "150/160", "Veg / Chicken"],
+  ["Soup", "Veg Thukpa / Chicken Thukpa", "A refined Himalayan delicacy, featuring hand-pulled noodles and vegetables gently simmered in an aromatic both and mountain spice", "160/170", "Veg / Chicken"],
+  ["Soup", "Seafood Chowder", "A rich, creamy broth brimming with fresh seafood, potatoes, and herbs hearty coastal classic.", "220", "Non-Veg"],
+
+["Pan Asian","Schezwan Chicken / Prawn","Spicy stir-fried chicken in bold garlic-chilli Schezwan sauce with choice of protein.","280 / 320","Non-Veg"],
+["Pan Asian","Thai Red Curry / Green Curry","Coconut curry with vegetables or chicken, served with rice.","300 / 340","Both"],
+["Pan Asian","Thai Basil Chicken","Stir-fried chicken with Thai basil and aromatic sauce.","350","Non-Veg"],
+["Pan Asian","Kung Pao Chicken","Chicken with crisp veggies and crunchy peanuts.","310","Non-Veg"],
+["Pan Asian","Dragon Chicken","Spicy Indo-Chinese chicken in fiery garlic-chilli sauce.","300","Non-Veg"],
+["Pan Asian","Hunan Chicken","Spicy stir-fried chicken with vegetables and garlic-soy sauce.","300","Non-Veg"],
+["Pan Asian","Sweet and Sour Chicken / Prawn","Chicken or prawn in a sweet-sour sauce with vegetables.","300 / 360","Non-Veg"],
+["Pan Asian","Cantonese Orange Chicken","Crispy chicken tossed in sweet orange glaze.","300","Non-Veg"],
+["Pan Asian","Sesame Veg / Chicken","Crispy vegetables or chicken in sweet-savoury sesame glaze.","250 / 300","Both"],
+["Pan Asian","Hakka Noodle Veg / Chicken / Prawn","Stir-fried noodles with vegetables and choice of protein.","200 / 250 / 280","Both"],
+["Pan Asian","Singapore Noodle Veg / Chicken / Prawn","Stir-fried vermicelli with curry vegetables and choice of meat.","210 / 260 / 290","Both"],
+
+["Chicken & Mutton","Andhra Pepper Chicken","Delicious chicken with black pepper and curry leaves.","300","Non-Veg"],
+["Chicken & Mutton","Chicken Ghee Roast","Tender chicken marinated in a rich roast masala.","300","Non-Veg"],
+["Chicken & Mutton","Chicken Hyderabadi","Chicken cooked in a rich, spicy and aromatic gravy.","300","Non-Veg"],
+["Chicken & Mutton","Old Delhi Butter Chicken with Bone / Boneless","Classic butter chicken with Delhi-style spices and smooth gravy.","320 / 340","Non-Veg"],
+["Chicken & Mutton","Chicken Chettinad","South Indian chicken with roasted spices and coconut.","300","Non-Veg"],
+["Chicken & Mutton","Shahi Chicken Korma","Mild, creamy chicken cooked with cashew gravy.","310","Non-Veg"],
+["Chicken & Mutton","Chicken Saagwala","Chicken simmered in creamy spinach gravy.","310","Non-Veg"],
+["Chicken & Mutton","Mutton Pepper Fry","Dry curry made with mutton and tempered spices.","450","Non-Veg"],
+["Chicken & Mutton","Mutton Rogan Ghosh","Traditional Kashmiri mutton curry with fennel and ginger.","450","Non-Veg"],
+["Chicken & Mutton","Mutton Shahi Korma","Mild, creamy mutton cooked with cashew gravy.","450","Non-Veg"],
+
+["Clayoven","Paneer Tikka / Afghani Tikka","Soft paneer marinated in spices and rich cashew paste.","290","Veg"],
+["Clayoven","Tandoori Charred Stuff Aloo","Slow-roasted potatoes stuffed with smoky filling.","260","Veg"],
+["Clayoven","Nawabi Veg Seekh","Mughlai-inspired vegetable kebab with rich spice.","270","Veg"],
+["Clayoven","Noor-e-Mushrooms","Earthy mushrooms infused with aromatic spices.","260","Veg"],
+["Clayoven","Shahi Dahi Kebab","Silken hung-curd patties infused with spices.","270","Veg"],
+["Clayoven","Adraki Aloo Tikki","Potato medallions with ginger and aromatic herbs.","260","Veg"],
+["Clayoven","Murg Tangdi Kebab","Chicken drumstick marinated in tandoori paste.","320","Non-Veg"],
+["Clayoven","Murg Banjara Kebab","Smoky spiced chicken kebabs with rustic herbs.","320","Non-Veg"],
+["Clayoven","Murg Lasooni Tikka","Garlic-infused chicken tikka, smoky and tender.","320","Non-Veg"],
+["Clayoven","Himalayan Pahadi Kebab","Chicken with Himalayan herbs and spices.","320","Non-Veg"],
+["Clayoven","Murg Angara Kebab","Fiery smoky chicken kebabs with bold spices.","330","Non-Veg"],
+["Clayoven","Murg Garden Herbs Kebab","Tender chicken with fresh green herbs.","330","Non-Veg"],
+
+["Tandoori","Tandoori Kalmi Temptations","Smoky spiced chicken drumsticks marinated in yoghurt.","330","Non-Veg"],
+["Tandoori","Chicken Tikka / Chicken Malai Tikka","Chicken chunks marinated in tandoori paste or cream.","310 / 360","Non-Veg"],
+["Tandoori","Chicken Tandoori Half / Full","Whole chicken marinated in homemade tandoori paste.","260 / 500","Non-Veg"],
+["Tandoori","Tandoori Tiger Prawn","Marinated with a unique blend of aromatic spices.","Ask for price","Non-Veg"],
+
+["Roti / Naan / Paratha","Plain Roti / Butter Roti","Freshly prepared Indian bread.","25 / 30","Veg"],
+["Roti / Naan / Paratha","Plain Naan","Soft naan.","70","Veg"],
+["Roti / Naan / Paratha","Butter / Garlic Naan","Naan with butter or garlic.","80 / 100","Veg"],
+["Roti / Naan / Paratha","Cheese / Cheese Garlic Naan","Naan with cheese.","130 / 140","Veg"],
+["Roti / Naan / Paratha","Hariyali Naan","Herb-flavoured naan.","120","Veg"],
+["Roti / Naan / Paratha","Butter Kulcha","Soft butter kulcha.","60","Veg"],
+["Roti / Naan / Paratha","Stuff Veg Kulcha","Kulcha stuffed with vegetables.","100","Veg"],
+["Roti / Naan / Paratha","Laccha Paratha","Layered Indian bread.","80","Veg"],
+["Roti / Naan / Paratha","Aloo / Paneer Paratha","Stuffed Indian paratha.","100","Veg"],
+["Roti / Naan / Paratha","Roti Basket","Combination of mini stuffed kulcha, naan and roti.","300","Veg"],
+
+["Seafood & More","Ris... Mushroom / Prawn","Mushroom or prawn preparation.","260 / 380","Both"],
+["Seafood & More","Veg / Chicken / Prawn Spring Roll","Crispy rolls with a savoury filling.","190 / 240 / 260","Both"],
+["Seafood & More","Veg Daanger / Prawn Daanger","Crispy preparation served with spicy dip.","200 / 380","Both"],
+["Seafood & More","Goan Stuff Crabs","Fresh crab shell filled with spiced crab meat.","450","Non-Veg"],
+["Seafood & More","Goan Crab Croquettes","Crisp crab croquettes with tangy dip.","450","Non-Veg"],
+["Seafood & More","Prawns Stuffed Caps","Prawns prepared with a stuffed filling.","450","Non-Veg"],
+["Seafood & More","Crispy Crab Meat","Crispy crab meat with a spicy coating.","450","Non-Veg"],
+["Seafood & More","Chicken Drumettes","Spicy chicken drumettes tossed in hot garlic sauce.","270","Non-Veg"],
+["Seafood & More","Chicken Lollipop","Chicken lollipops with Schezwan sauce.","270","Non-Veg"],
+["Seafood & More","Chicken Wings BBQ / Hot Garlic / Sweet Chilli","Crispy chicken wings with your choice of sauce.","270","Non-Veg"],
+["Seafood & More","Squid Golden Fry / Rechado","Golden fried or recheado squid.","400","Non-Veg"],
+["Seafood & More","Panko Crusted Prawns","Prawns coated in golden panko crumbs.","390","Non-Veg"],
+["Seafood & More","Fish Finger","Golden fried fish fingers served with dip.","350","Non-Veg"],
+["Seafood & More","Clove's Fried Chicken Tenders","Golden fried chicken tenders with dip.","280","Non-Veg"],
+
+["Dessert","Caramel Custard","Silky baked custard with golden caramel topping.","110","Veg"],
+["Dessert","Serradura","Portuguese dessert with whipped cream and biscuit layers.","150","Veg"],
+["Dessert","Brownie with Ice Cream","Homemade hot brownie served with ice cream.","180","Veg"],
+["Dessert","Tiramisu","Italian coffee dessert with mascarpone and espresso.","250","Veg"],
+["Dessert","Amor la su vida","Tart with a love-inspired flavour combination.","220","Veg"],
+["Dessert","Banana Split","Classic dessert with banana, ice cream and toppings.","200","Veg"],
+["Dessert","Ice Cream 2 Scoops","Vanilla, chocolate or strawberry butterscotch.","100","Veg"]
+
+];
+
+// ------------------------------------------------
+// OPTIONAL GOOGLE SHEETS CONNECTION
+//
+// Create columns:
+// Category | Item | Description | Price | Type
+//
+// Publish sheet as CSV and paste its URL below.
+// Leave blank to use the menu data above.
+// ------------------------------------------------
+
+const GOOGLE_SHEET_CSV = "";
+
+let activeCategory = "All";
+let items = menuData.map(([category,name,description,price,type]) =>
+  ({category,name,description,price,type})
+);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function renderCategories() {
+  const categories = ["All", ...new Set(items.map(x => x.category))];
+  const nav = document.getElementById("categories");
+  nav.innerHTML = "";
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.textContent = category;
+    button.className = category === activeCategory ? "active" : "";
+    button.onclick = () => {
+      activeCategory = category;
+      renderCategories();
+      renderMenu();
+    };
+    nav.appendChild(button);
+  });
+}
+
+function renderMenu() {
+  const query = document.getElementById("search").value
+    .trim().toLowerCase();
+
+  const filtered = items.filter(item => {
+    const categoryMatch =
+      activeCategory === "All" ||
+      item.category === activeCategory;
+
+    const searchMatch =
+      item.name.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query);
+
+    return categoryMatch && searchMatch;
+  });
+
+  const grouped = {};
+  filtered.forEach(item => {
+    if (!grouped[item.category]) grouped[item.category] = [];
+    grouped[item.category].push(item);
+  });
+
+  const menu = document.getElementById("menu");
+
+  if (!filtered.length) {
+    menu.innerHTML = '<div class="empty">No dishes found.</div>';
+    return;
+  }
+
+  menu.innerHTML = Object.entries(grouped).map(([category, foods]) => `
+    <section class="category">
+      <h2>${escapeHTML(category)}</h2>
+      ${foods.map(food => `
+        <article class="food">
+          <div class="food-heading">
+            <span class="food-name">${escapeHTML(food.name)}</span>
+            <span class="price">${escapeHTML(food.price)}</span>
+          </div>
+          <div class="description">${escapeHTML(food.description)}</div>
+          <div class="food-type ${food.type === "Non-Veg" ? "nonveg" : ""}">
+            ${food.type === "Non-Veg" ? "🔴 Non-Veg" :
+              food.type === "Both" ? "🟢 Veg / 🔴 Non-Veg" : "🟢 Veg"}
+          </div>
+        </article>
+      `).join("")}
+    </section>
+  `).join("");
+}
+
+document.getElementById("search").addEventListener("input", renderMenu);
+
+// Basic CSV parser for the optional published Google Sheet.
+function parseCSV(text) {
+  return text.trim().split(/\r?\n/).slice(1).map(line => {
+    const values = [];
+    let value = "", quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i+1] === '"' && quoted) {
+        value += '"'; i++;
+      } else if (ch === '"') quoted = !quoted;
+      else if (ch === ',' && !quoted) {
+        values.push(value.trim()); value = "";
+      } else value += ch;
+    }
+    values.push(value.trim());
+    return values;
+  });
+}
+
+async function loadSheet() {
+  if (!GOOGLE_SHEET_CSV) return;
+
+  try {
+    const response = await fetch(GOOGLE_SHEET_CSV + "?t=" + Date.now());
+    if (!response.ok) throw new Error("Sheet unavailable");
+
+    const rows = parseCSV(await response.text());
+
+    const updated = rows.filter(row => row[1]).map(row => ({
+      category: row[0],
+      name: row[1],
+      description: row[2] || "",
+      price: row[3] || "",
+      type: row[4] || "Veg"
+    }));
+
+    if (updated.length) items = updated;
+  } catch (error) {
+    console.error("Google Sheet could not load:", error);
+  }
+}
+
+async function start() {
+  await loadSheet();
+  renderCategories();
+  renderMenu();
+}
+
+start();
+
+</script>
+</body>
+</html>
