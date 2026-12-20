@@ -471,7 +471,8 @@ async function loadSheet() {
   if (!GOOGLE_SHEET_CSV) return;
 
   try {
-    const response = await fetch(GOOGLE_SHEET_CSV + "?t=" + Date.now());
+    const sep = GOOGLE_SHEET_CSV.includes("?") ? "&" : "?";
+    const response = await fetch(GOOGLE_SHEET_CSV + sep + "t=" + Date.now());
     if (!response.ok) throw new Error("Sheet unavailable");
 
     const rows = parseCSV(await response.text());
